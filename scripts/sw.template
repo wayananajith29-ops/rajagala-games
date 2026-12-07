@@ -1,0 +1,42 @@
+const CACHE_PREFIX='rajagala-play-v3-';
+const scope=new URL(self.registration.scope);
+const key=CACHE_PREFIX+scope.pathname+'-__VERSION__';
+const files=__FILES__;
+const required=files.map(file=>new URL(file,scope).href);
+const index=new URL('index.html',scope).href;
+self.addEventListener('install',event=>{
+  event.waitUntil((async()=>{
+    const cache=await caches.open(key);
+    await cache.addAll(required.map(url=>new Request(url,{cache:'reload'})));
+    await self.skipWaiting();
+  })());
+});
+self.addEventListener('activate',event=>{
+  event.waitUntil((async()=>{
+    const old=await caches.keys(),prefix=CACHE_PREFIX+scope.pathname+'-';
+    await Promise.all(old.filter(name=>name.startsWith(prefix)&&name!==key).map(name=>caches.delete(name)));
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('fetch',event=>{
+  const url=new URL(event.request.url);
+  if(event.request.method!=='GET'||url.origin!==scope.origin||!url.pathname.startsWith(scope.pathname))return;
+  event.respondWith((async()=>{
+    const cache=await caches.open(key);
+    if(event.request.mode==='navigate'){
+      const saved=await cache.match(url.href===scope.href?index:event.request,{ignoreSearch:true});
+      return saved||await fetch(event.request).catch(()=>cache.match(index));
+    }
+    const saved=await cache.match(event.request,{ignoreSearch:true});
+    if(saved)return saved;
+    return fetch(event.request);
+  })());
+});
+self.addEventListener('message',event=>{
+  if(event.data?.type!=='VERIFY_OFFLINE'||!event.ports[0])return;
+  event.waitUntil((async()=>{
+    const cache=await caches.open(key);
+    const found=await Promise.all(required.map(url=>cache.match(url)));
+    event.ports[0].postMessage({ready:found.every(Boolean),total:required.length});
+  })());
+});

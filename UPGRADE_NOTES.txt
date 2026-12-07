@@ -1,0 +1,10 @@
+RAJAGALA PLAY V3.2 - FIXED EDITION
+
+- Self-contained offline HTML and website index; all 18 games bundled.
+- START.bat opens offline HTML without requiring Node.js or Python.
+- Refreshed service worker cache identifier and resource list.
+- Adventure Boost availability now matches game and mode.
+- Repaired older profile migration, validated backup imports, and added confirmation before replacing progress.
+- Existing V3 advanced features, theme and all 18 original games retained.
+
+Verification on the repair: 7/7 original unit tests; all 18 games started in headless Chromium desktop and mobile viewport with network disabled; sorting, Time Blessing, pause/resume, backup export/import tested. No uncaught JavaScript errors in those checks. Full playthrough of every game, native Windows launcher, physical mobile devices, and hosted service-worker activation were not verified in this environment.
